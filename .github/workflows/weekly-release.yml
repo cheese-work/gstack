@@ -70,7 +70,11 @@ permissions: {}
 jobs:
   cut:
     name: Cut the release
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    # Fork-only (CHE-10782): the fork's stable is an upstream commit with no
+    # free-tests check run and no published release, so its schedule can only
+    # fail with NO_GREEN_COMMIT; only upstream runs the schedule. A dispatch
+    # (dry run, hotfix) still runs in any repository.
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && (github.event_name != 'schedule' || github.repository == 'garrytan/gstack')
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
